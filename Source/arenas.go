@@ -60,7 +60,7 @@ func configureMap(name string) {
 	case "relay":
 		mapW, mapH = 34, 28
 		mapTitle = "RELAY / Station 09"
-		mapDescription = "Station souterraine hors tension. Déverrouille les sas, rejoins le générateur au sud-est et rétablis le courant pour alimenter les atouts."
+		mapDescription = "An underground station without power. Unlock the gates and reach the generator in the southeast to bring perk stations online."
 		spawns["T"] = grid(3, 4, 1.55, 0, 0, 1.35)
 		spawns["CT"] = grid(19, 19, 1.8, 0, 0, 1.35)
 		spawnYaw["T"] = .63
@@ -97,7 +97,7 @@ func configureMap(name string) {
 	case "suburb":
 		mapW, mapH = 46, 36
 		mapTitle = "SUBURB / Duck Creek"
-		mapDescription = "Quartier flottant, bungalows en menthe et corail, camion de crème glacée et canard géant. Les deux terrasses donnent sur le rond-point."
+		mapDescription = "A floating neighborhood with mint and coral bungalows, an ice cream truck and a giant duck. Both terraces overlook the roundabout."
 		spawns["T"] = grid(2, 6, 0, 4.6, 2, 0)
 		spawns["CT"] = grid(44, 30, 0, -4.6, -2, 0)
 		sites = []V{{20, 6}, {26, 30}}
@@ -148,7 +148,7 @@ func configureMap(name string) {
 	case "harbor":
 		mapW, mapH = 54, 64
 		mapTitle = "HARBOR / Tidebreaker"
-		mapDescription = "Deux quais, un cargo amarré et six passerelles au-dessus de l’eau. La coursive en hauteur traverse le pont du navire."
+		mapDescription = "Two docks, a moored freighter and six walkways over the water. An elevated catwalk crosses the ship’s deck."
 		spawns["T"] = grid(5, 3, 6.4, 0, 0, 2)
 		spawns["CT"] = grid(49, 61, -6.4, 0, 0, -2)
 		spawnYaw["T"], spawnYaw["CT"] = 0, math.Pi
@@ -197,7 +197,7 @@ func configureMap(name string) {
 	case "pit":
 		mapW, mapH = 32, 30
 		mapTitle = "THE PIT / Skywalk"
-		mapDescription = "Toits décalés, vide central et triple accès à la passerelle. Boucle courte au-dessus de la ville."
+		mapDescription = "Staggered rooftops and three routes onto the skywalk over a central drop. A tight loop above the city."
 		spawns["T"] = grid(2, 4, 0, 3.8, 1.6, 0)
 		spawns["CT"] = grid(30, 26, 0, -3.8, -1.6, 0)
 		sites = []V{{19.8, 4.5}, {16, 25}}
@@ -228,7 +228,7 @@ func configureMap(name string) {
 	case "desert":
 		mapW, mapH = 68, 37
 		mapTitle = "DUNES / Switchback"
-		mapDescription = "Canyon en S, viaduc de pierre et raccourci à travers les ruines. Les falaises découpent le terrain."
+		mapDescription = "A winding canyon with a stone viaduct and a shortcut through the ruins. Cliffs divide the battlefield."
 		spawns["T"] = grid(3, 4, 0, 3.2, 2, 0)
 		spawns["CT"] = grid(65, 33, 0, -3.2, -2, 0)
 		sites = []V{{17, 25}, {51, 11}}
@@ -266,7 +266,7 @@ func configureMap(name string) {
 	case "garden":
 		mapW, mapH = 46, 46
 		mapTitle = "GARDEN / Lotus"
-		mapDescription = "Quatre jardins reliés par un cloître suspendu. Bassins, serres vitrées et chemins à travers les haies."
+		mapDescription = "A raised cloister links four gardens with pools, glass greenhouses and paths through the hedges."
 		spawns["T"] = grid(3, 3, 2.35, 0, 0, 2)
 		spawns["CT"] = grid(43, 43, -2.35, 0, 0, -2)
 		spawnYaw["T"], spawnYaw["CT"] = math.Pi/4, -3*math.Pi/4
@@ -313,7 +313,7 @@ func configureMap(name string) {
 	case "highlands":
 		mapW, mapH = 86, 68
 		mapTitle = "HIGHLANDS / Rift"
-		mapDescription = "Crête sur deux niveaux, ravin glaciaire et sentiers qui bifurquent autour des ruines."
+		mapDescription = "A two-level ridge, an icy ravine and branching trails around the ruins."
 		spawns["T"] = grid(4, 9, 0, 4.5, 2, 0)
 		spawns["CT"] = grid(82, 59, 0, -4.5, -2, 0)
 		sites = []V{{60, 15}, {28, 53}}
@@ -361,7 +361,7 @@ func configureMap(name string) {
 		mapName = "coast"
 		mapW, mapH = 52, 42
 		mapTitle = "COSTA / Bellavista"
-		mapDescription = "Bourg en bord de mer, terrasses, cours traversantes et pont piéton au-dessus du marché."
+		mapDescription = "A seaside town with terraces, open courtyards and a footbridge over the market."
 		spawns["T"] = grid(3, 11, 0, 4, 2, 0)
 		spawns["CT"] = grid(49, 31, 0, -4, -2, 0)
 		sites = []V{{39, 8}, {40, 34}}

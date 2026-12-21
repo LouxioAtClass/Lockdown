@@ -50,7 +50,7 @@ func initRooms(defaultMap string) {
 	if !compatibleMap(defaultMap, g.mode) {
 		defaultMap = "coast"
 	}
-	rooms = map[string]*Room{"default": {"default", "Partie rapide", defaultMap, &g, time.Now()}}
+	rooms = map[string]*Room{"default": {"default", "Quick play", defaultMap, &g, time.Now()}}
 	activate(defaultMap)
 }
 func activate(id string) {
@@ -144,15 +144,15 @@ func lobbyAPI(w http.ResponseWriter, r *http.Request) {
 		Rules                                 MatchRules
 	}
 	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&v) != nil {
-		http.Error(w, "Paramètres invalides", 400)
+		http.Error(w, "Invalid settings", 400)
 		return
 	}
 	if !compatibleMap(v.Map, v.Mode) {
-		http.Error(w, "Carte indisponible pour ce mode", 400)
+		http.Error(w, "Map unavailable for this mode", 400)
 		return
 	}
 	if v.Mode != "bomb" && v.Mode != "elimination" && v.Mode != "tdm" && v.Mode != "ffa" && v.Mode != "gungame" && v.Mode != "instagib" && v.Mode != "chamber" && v.Mode != "zombies" {
-		http.Error(w, "Mode inconnu", 400)
+		http.Error(w, "Unknown mode", 400)
 		return
 	}
 	if v.Difficulty != "easy" && v.Difficulty != "hard" && v.Difficulty != "normal" && v.Difficulty != "training" {
@@ -160,23 +160,23 @@ func lobbyAPI(w http.ResponseWriter, r *http.Request) {
 	}
 	name := trim(strings.TrimSpace(v.Name), 32)
 	if name == "" {
-		name = "Partie personnalisée"
+		name = "Custom match"
 	}
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	if len(rooms) >= 8 {
-		http.Error(w, "Limite de 8 lobbies atteinte", 503)
+		http.Error(w, "Lobby limit reached (8)", 503)
 		return
 	}
 	var key [6]byte
 	if _, err := rand.Read(key[:]); err != nil {
-		http.Error(w, "Erreur interne", 500)
+		http.Error(w, "Internal error", 500)
 		return
 	}
 	id := hex.EncodeToString(key[:])
 	for rooms[id] != nil {
 		if _, err := rand.Read(key[:]); err != nil {
-			http.Error(w, "Erreur interne", 500)
+			http.Error(w, "Internal error", 500)
 			return
 		}
 		id = hex.EncodeToString(key[:])
@@ -200,7 +200,7 @@ func lobbyAPI(w http.ResponseWriter, r *http.Request) {
 		game.rules = normalizeRules(MatchRules{}, v.Mode)
 	}
 	if len(v.Password) > 64 {
-		http.Error(w, "Mot de passe trop long", 400)
+		http.Error(w, "Password too long", 400)
 		return
 	}
 	if v.Password != "" {
@@ -260,12 +260,12 @@ func (g *Game) dmFinish() {
 	if g.score["CT"] > g.score["T"] {
 		winner = "CT"
 	}
-	g.roundText = "ATTAQUANTS — victoire"
+	g.roundText = "ATTACKERS — victory"
 	if winner == "CT" {
-		g.roundText = "DÉFENSEURS — victoire"
+		g.roundText = "DEFENDERS — victory"
 	}
 	if g.score["T"] == g.score["CT"] {
-		g.roundText = "ÉGALITÉ"
+		g.roundText = "DRAW"
 	}
 	g.phase = "match"
 	g.end = g.clock() + matchVoteSeconds

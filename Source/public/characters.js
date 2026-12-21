@@ -96,7 +96,7 @@ const Characters=(()=>{
  }
  function draw(a,p,t,grips,detail,blood,gore=false){
   if(a.reserve)a.far=typeof SceneMesh!=='undefined'&&SceneMesh.distant(p.x,p.y+.9,p.z,8);
-  const dye=typeof Identity!=='undefined'&&Identity.gloves[p.glove]?.color;const pal=p.infected?{shirt:[.33,.34,.28],pants:[.17,.2,.19],helmet:[.27,.31,.29],vest:p.name==="Blindé"?[.42,.32,.21]:p.name==="Sprinteur"?[.47,.15,.1]:[.24,.27,.22],accent:[.54,.21,.1]}:outfitPalette(p),n=detail?7:4;const q=p.alive?(p.lastRig=pose(p,t,grips)):(p.rag||startDeath(p,p.lastRig||pose(p,t,grips))).q;const worn=(c,k)=>blood&&p.wounds?.[k]?c.map((v,i)=>mix(v,[.34,.055,.045][i],.23+.08*p.wounds[k])):c;
+  const dye=typeof Identity!=='undefined'&&Identity.gloves[p.glove]?.color;const pal=p.infected?{shirt:[.33,.34,.28],pants:[.17,.2,.19],helmet:[.27,.31,.29],vest:p.name==="Armored"?[.42,.32,.21]:p.name==="Runner"?[.47,.15,.1]:[.24,.27,.22],accent:[.54,.21,.1]}:outfitPalette(p),n=detail?7:4;const q=p.alive?(p.lastRig=pose(p,t,grips)):(p.rag||startDeath(p,p.lastRig||pose(p,t,grips))).q;const worn=(c,k)=>blood&&p.wounds?.[k]?c.map((v,i)=>mix(v,[.34,.055,.045][i],.23+.08*p.wounds[k])):c;
  const seg=(A,B,x,z,c,e=0)=>shape(a,A,B,x,z,c,n,e),part=(a0,b0,x,z,c,e)=>seg(q[a0],q[b0],x,z,c,e),body=worn(pal.shirt,'body'),legs=worn(pal.pants,'legs');
  part('hip','chest',.245,.155,body,.09);part('hip','chest',.215,.185,worn(pal.vest,'body'),.025);part('chest','neck',.11,.10,body,.01);const hiddenHead=blood&&gore&&!p.alive&&p.fatalHead;if(!hiddenHead)part('neck','head',.153,.14,worn(skin,'head'),.085);
  const up=norm(sub(q.head,q.neck)),right=norm(sub(q.sr,q.sl)),front=norm(cross(right,up)),headTop=add(q.head,mul(up,.10));if(!hiddenHead){
@@ -111,7 +111,7 @@ const Characters=(()=>{
     bead(side*.062,.018,.137,.056,.041,.022,[.09,.065,.055]);
     bead(side*.062,.016,.159,.024,.014,.01,[1,.39,.045]);
    }
-   if(p.name==='Blindé')bead(0,.11,0,.18,.105,.176,pal.helmet);
+   if(p.name==='Armored')bead(0,.11,0,.18,.105,.176,pal.helmet);
   }else{
    seg(add(q.head,mul(up,-.015)),headTop,.195,.18,pal.helmet,.08);
    const face=add(q.head,mul(front,.128));

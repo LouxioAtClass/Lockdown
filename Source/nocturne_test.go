@@ -74,7 +74,7 @@ func TestPursuitDeck(t *testing.T) {
 		p.V = s.end
 		p.Y = s.y
 		p.protectedUntil = 0
-		q := g.make("Mordu", "CT", true)
+		q := g.make("Bitten", "CT", true)
 		spawn(q, 0)
 		q.V = s.start
 		q.weapon = "knife" // Same movement loadout as spawnGhoul.

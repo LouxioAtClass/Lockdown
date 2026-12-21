@@ -2,11 +2,11 @@
 // IDENTITY — local cosmetic progression. Only cosmetic IDs are shared.
 const Identity=(()=>{
  const KEY='lockdown.identity.v27';
- const guns={pistol:'M1911',legacy:'LEGACY',swift:'SWIFT',warden:'WARDEN',deagle:'Desert Eagle',compact:'KITE',smg:'VX-9',rifle:'AR-47',carbine:'VANGUARD',breach:'BREACH',marksman:'SABLE',sniper:'LANCE',heavy:'ATLAS',launcher:'THUMPER',knife:'Couteau'};
- const hats={plain:'Classique',ducky:'Coin-coin',ears:'Ourson',sprout:'Pousse',crown:'Couronne',antenna:'Martien'};
+ const guns={pistol:'M1911',legacy:'LEGACY',swift:'SWIFT',warden:'WARDEN',deagle:'Desert Eagle',compact:'KITE',smg:'VX-9',rifle:'AR-47',carbine:'VANGUARD',breach:'BREACH',marksman:'SABLE',sniper:'LANCE',heavy:'ATLAS',launcher:'THUMPER',knife:'Knife'};
+ const hats={plain:'Classic',ducky:'Quack',ears:'Teddy',sprout:'Sprout',crown:'Crown',antenna:'Martian'};
  const skins={
   pop:{name:'Bubblegum',color:[1,.22,.61],level:1,pattern:2},
-  soda:{name:'Limonade',color:[.42,.99,.22],level:1,pattern:1},
+  soda:{name:'Lemonade',color:[.42,.99,.22],level:1,pattern:1},
   stock:{name:'Standard',color:null,level:1},
   oxide:{name:'Oxide',color:[.86,.29,.19],level:2},
   arctic:{name:'Arctic',color:[.67,.83,.93],level:4,pattern:1},
@@ -18,14 +18,14 @@ const Identity=(()=>{
  };
  const gloves={gum:{name:"Taffy",level:1,color:[1,.34,.7]},stock:{name:'Standard',level:1},olive:{name:'Recon',level:2,color:[.38,.48,.24]},slate:{name:'Slate',level:4,color:[.26,.48,.67]},crimson:{name:'Crimson',level:7,color:[.70,.20,.26]}};
  const medals=[
- ['debut','Première mission','Terminer 1 match',p=>p.matches>=1],
- ['victory','Victorieux','Remporter 1 match',p=>p.wins>=1],
- ['veteran','Vétéran','Terminer 10 matchs',p=>p.matches>=10],
- ['sharpshooter','Précision','25 headshots',p=>p.headshots>=25],
- ['streak','Inarrêtable','Série de 5 kills',p=>p.best>=5],
+ ['debut','First mission','Finish 1 match',p=>p.matches>=1],
+ ['victory','Victorious','Win 1 match',p=>p.wins>=1],
+ ['veteran','Veteran','Finish 10 matches',p=>p.matches>=10],
+ ['sharpshooter','Precision','25 headshots',p=>p.headshots>=25],
+ ['streak','Unstoppable','5-kill streak',p=>p.best>=5],
  ['century','Centurion','100 kills',p=>p.kills>=100],
- ['master','Spécialiste','75 kills avec une arme',p=>Object.values(p.mastery).some(n=>n>=75)],
- ['champion','Champion','10 victoires',p=>p.wins>=10]
+ ['master','Specialist','75 kills with one weapon',p=>Object.values(p.mastery).some(n=>n>=75)],
+ ['champion','Champion','10 wins',p=>p.wins>=10]
  ];
  const ranks=['Recruit','Operator','Vanguard','Sentinel','Specialist','Veteran','Elite','Phantom','Commander','Legend'];
  const count=v=>typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(1e9,Math.floor(v))):0;
@@ -98,19 +98,19 @@ const Identity=(()=>{
   const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
   const title=el('section','identity-banner'),mark=el('div','identity-level',String(l)),info=el('div','identity-info'),chosen=medals.find(m=>m[0]===p.title);
   let name='';try{name=localStorage.getItem('lockdown.name')||''}catch{}
-  info.append(el('small','identity-label',name?'DOSSIER / '+name:'DOSSIER LOCAL'),el('h2','',rank(p)+(chosen?' · '+chosen[1]:'')),el('p','',p.xp+' XP · '+(400-p.xp%400)+' XP avant le niveau suivant'));
+  info.append(el('small','identity-label',name?'PROFILE / '+name:'LOCAL PROFILE'),el('h2','',rank(p)+(chosen?' · '+chosen[1]:'')),el('p','',p.xp+' XP · '+(400-p.xp%400)+' XP to next level'));
   const bar=el('progress','identity-xp');bar.max=400;bar.value=p.xp%400;info.append(bar);title.append(mark,info);host.append(title);
   const stats=el('div','identity-stats');
-  for(const [label,n] of [['MATCHS',p.matches],['VICTOIRES',p.wins],['KILLS',p.kills],['HEADSHOTS',p.headshots]]){const card=el('div','identity-stat');card.append(el('small','',label),el('strong','',String(n)));stats.append(card)}host.append(stats);
-  const work=el('section','identity-work'),header=el('div','identity-header'),select=el('select','');select.setAttribute('aria-label','Arme');
-  for(const [id,name] of Object.entries(guns)){const o=el('option','',name);o.value=id;select.append(o)}select.value=w;select.onchange=()=>{host.dataset.weapon=select.value;render(host,{preview})};header.append(el('h3','','Atelier'),select);work.append(header);
-  const mw=count(p.mastery[w]);work.append(el('p','identity-muted','Maîtrise '+(1+Math.floor(mw/10))+' · '+mw+' kills avec '+guns[w]));
+  for(const [label,n] of [['MATCHES',p.matches],['WINS',p.wins],['KILLS',p.kills],['HEADSHOTS',p.headshots]]){const card=el('div','identity-stat');card.append(el('small','',label),el('strong','',String(n)));stats.append(card)}host.append(stats);
+  const work=el('section','identity-work'),header=el('div','identity-header'),select=el('select','');select.setAttribute('aria-label','Weapon');
+  for(const [id,name] of Object.entries(guns)){const o=el('option','',name);o.value=id;select.append(o)}select.value=w;select.onchange=()=>{host.dataset.weapon=select.value;render(host,{preview})};header.append(el('h3','','Workshop'),select);work.append(header);
+  const mw=count(p.mastery[w]);work.append(el('p','identity-muted','Mastery '+(1+Math.floor(mw/10))+' · '+mw+' kills with '+guns[w]));
   if(preview){const c=el('canvas','identity-preview');c.width=640;c.height=200;work.append(c);preview(w,c,skin(p,w))}
   const cards=el('div','identity-options');
-  for(const [id,s] of Object.entries(skins)){const b=el('button','identity-option'),ok=unlocked(p,w,id),selected=skin(p,w)===id;b.type='button';b.disabled=!ok;b.setAttribute('aria-pressed',String(selected));const sw=el('span','identity-swatch');sw.style.background=s.color?'rgb('+s.color.map(n=>Math.round(n*255)).join(',')+')':'#606975';b.append(sw,el('strong','',s.name),el('small','',selected?'Équipé':ok?'Équiper':s.kills?s.kills+' kills avec cette arme':'Niveau '+s.level));b.onclick=()=>{if(equip(w,id))render(host,{preview})};cards.append(b)}
+  for(const [id,s] of Object.entries(skins)){const b=el('button','identity-option'),ok=unlocked(p,w,id),selected=skin(p,w)===id;b.type='button';b.disabled=!ok;b.setAttribute('aria-pressed',String(selected));const sw=el('span','identity-swatch');sw.style.background=s.color?'rgb('+s.color.map(n=>Math.round(n*255)).join(',')+')':'#606975';b.append(sw,el('strong','',s.name),el('small','',selected?'Equipped':ok?'Equip':s.kills?s.kills+' kills with this weapon':'Level '+s.level));b.onclick=()=>{if(equip(w,id))render(host,{preview})};cards.append(b)}
   function palette(parent,label,value,apply){
    const row=el('div','dye-row'),custom=el('input','');
-   custom.type='color';custom.value=rgbHex(value)?value:'#578ca4';custom.title='Couleur libre';custom.setAttribute('aria-label',label);
+   custom.type='color';custom.value=rgbHex(value)?value:'#578ca4';custom.title='Custom color';custom.setAttribute('aria-label',label);
    custom.onchange=()=>apply(custom.value);
    row.append(el('strong','',label));
    for(const hex of ['#923741','#d57836','#dfb659','#6e8f4a','#36988c','#5486be','#8c6ac2','#bd5b91','#c1c7cf','#454b54']){
@@ -118,24 +118,24 @@ const Identity=(()=>{
    }
    row.append(custom);parent.append(row);return row
   }
-  palette(work,'Finition',skin(p,w),hex=>{if(equip(w,hex))render(host,{preview})});
-  work.append(cards,el('h3','','Gants / manches'));
-  const gc=el('div','identity-options');for(const [id,g] of Object.entries(gloves)){const b=el('button','identity-option');b.type='button';b.disabled=l<g.level;b.setAttribute('aria-pressed',String(p.glove===id));const sw=el('span','identity-swatch');sw.style.background=g.color?'rgb('+g.color.map(n=>Math.round(n*255)).join(',')+')':'#353e42';b.append(sw,el('strong','',g.name),el('small','',p.glove===id?'Équipé':b.disabled?'Niveau '+g.level:'Équiper'));b.onclick=()=>{if(equipGlove(id))render(host,{preview})};gc.append(b)}work.append(gc);host.append(work);
+  palette(work,'Finish',skin(p,w),hex=>{if(equip(w,hex))render(host,{preview})});
+  work.append(cards,el('h3','','Gloves / sleeves'));
+  const gc=el('div','identity-options');for(const [id,g] of Object.entries(gloves)){const b=el('button','identity-option');b.type='button';b.disabled=l<g.level;b.setAttribute('aria-pressed',String(p.glove===id));const sw=el('span','identity-swatch');sw.style.background=g.color?'rgb('+g.color.map(n=>Math.round(n*255)).join(',')+')':'#353e42';b.append(sw,el('strong','',g.name),el('small','',p.glove===id?'Equipped':b.disabled?'Level '+g.level:'Equip'));b.onclick=()=>{if(equipGlove(id))render(host,{preview})};gc.append(b)}work.append(gc);host.append(work);
   const awards=el('section','identity-work');
   if(typeof Arsenal!=='undefined'&&Arsenal.portrait&&typeof Characters!=='undefined'){
    const stage=el('div','avatar-stage'),model=el('canvas','avatar-model'),controls=el('div','avatar-controls');
-   model.width=400;model.height=380;model.setAttribute('aria-label','Aperçu du personnage');
+   model.width=400;model.height=380;model.setAttribute('aria-label','Character preview');
    host.dataset.angle??='-2.22';host.dataset.team??='T';
    const draw=()=>Arsenal.portrait(w,model,{...p,team:host.dataset.team,skin:skin(p,w)},Number(host.dataset.angle));
-   for(const [txt,step] of [['↶',-.55],['Orange',0],['Bleu',0],['↷',.55]]){
-    const b=el('button','',txt);b.type='button';b.setAttribute('aria-label',step?(step<0?'Tourner à gauche':'Tourner à droite'):'Aperçu '+txt);
+   for(const [txt,step] of [['↶',-.55],['Orange',0],['Blue',0],['↷',.55]]){
+    const b=el('button','',txt);b.type='button';b.setAttribute('aria-label',step?(step<0?'Rotate left':'Rotate right'):'Preview '+txt);
     if(!step){b.dataset.team=txt==='Orange'?'T':'CT';b.setAttribute('aria-pressed',String(host.dataset.team===b.dataset.team))}
     b.onclick=()=>{if(step)host.dataset.angle=Number(host.dataset.angle)+step;else{host.dataset.team=b.dataset.team;for(const btn of controls.querySelectorAll('[data-team]'))btn.setAttribute('aria-pressed',String(btn===b))}draw()};
     controls.append(b);
    }
-   stage.append(model,controls);awards.append(el('h3','','Personnage'),stage);draw();
+   stage.append(model,controls);awards.append(el('h3','','Character'),stage);draw();
   }
-  awards.append(el('h3','','Accessoires'),el('p','identity-muted','Visible par tes amis en partie'));
+  awards.append(el('h3','','Accessories'),el('p','identity-muted','Visible to friends in-game'));
   const opts=el('div','party-options');
   for(const [id,label] of Object.entries(hats)){
    const item=el('button','');item.type='button';item.setAttribute('aria-pressed',String(id===p.hat));
@@ -143,10 +143,10 @@ const Identity=(()=>{
    item.append(icon,el('strong','',label));item.onclick=()=>{p.hat=id;save(p);share();render(host,{preview})};opts.append(item)
   }
   const setSuit=hex=>{p.suit=hex;save(p);share();render(host,{preview})};
-  const reset=el('button','reset-dye','Équipe');reset.type='button';reset.onclick=()=>setSuit('');
-  palette(awards,'Tenue',p.suit,setSuit).append(reset);
-  awards.append(opts);awards.append(el('h3','','Médailles & titres'));const mc=el('div','identity-options');for(const m of medals){const b=el('button','identity-option'),ok=m[3](p);b.type='button';b.disabled=!ok;b.setAttribute('aria-pressed',String(p.title===m[0]));b.append(el('strong','',ok?'◆ '+m[1]:'◇ '+m[1]),el('small','',p.title===m[0]?'Titre actif':ok?'Choisir le titre':m[2]));b.onclick=()=>{equipTitle(p.title===m[0]?'':m[0]);render(host,{preview})};mc.append(b)}awards.append(mc);host.append(awards);
-  host.append(el('p','identity-muted',storageOK?'Progression enregistrée dans ce navigateur. Récompenses à la fin des matchs, sauf entraînement statique. Tes amis voient ton équipement en jeu.':'Stockage indisponible : progression non garantie après fermeture.'));
+  const reset=el('button','reset-dye','Team');reset.type='button';reset.onclick=()=>setSuit('');
+  palette(awards,'Outfit',p.suit,setSuit).append(reset);
+  awards.append(opts);awards.append(el('h3','','Medals & titles'));const mc=el('div','identity-options');for(const m of medals){const b=el('button','identity-option'),ok=m[3](p);b.type='button';b.disabled=!ok;b.setAttribute('aria-pressed',String(p.title===m[0]));b.append(el('strong','',ok?'◆ '+m[1]:'◇ '+m[1]),el('small','',p.title===m[0]?'Active title':ok?'Choose title':m[2]));b.onclick=()=>{equipTitle(p.title===m[0]?'':m[0]);render(host,{preview})};mc.append(b)}awards.append(mc);host.append(awards);
+  host.append(el('p','identity-muted',storageOK?'Progress is saved in this browser. Earn rewards after each match except target practice. Friends can see your loadout in-game.':'Storage unavailable. Progress may be lost when you close the browser.'));
  }
  read();
  if(typeof window!=="undefined")window.addEventListener("storage",e=>{if(e.key===KEY||e.key===null){read();share()}});

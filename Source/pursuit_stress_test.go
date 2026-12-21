@@ -23,7 +23,7 @@ func TestHighSpeed40(t *testing.T) {
 			p.hp = 100
 			// Each independent route restarts its simulation clock at zero.
 			p.z.nextZombieHit = 0
-			q := g.make("Traqueur", "CT", true)
+			q := g.make("Stalker", "CT", true)
 			spawn(q, 0)
 			q.V = v
 			q.weapon = "knife"

@@ -139,7 +139,7 @@ func (g *Game) moveBox() {
 	a.NZ, b.NZ = b.NZ, a.NZ
 	z.rolls = 0
 	z.Moves++
-	g.emit("notice", M{"text": "La caisse a déménagé · Repère le faisceau doré"})
+	g.emit("notice", M{"text": "The box moved · Look for the golden beam"})
 }
 func (g *Game) teamAmmo() {
 	for _, q := range g.players {
@@ -233,7 +233,7 @@ func (g *Game) stageFX(t float64) {
 			}
 			v.z.shocked = t + 1
 			damage := float64(v.hp) * 2
-			if v.name == "Blindé" {
+			if v.name == "Armored" {
 				damage = 75
 			}
 			g.applyDamage(a.owner, v, damage, false, t, "arc", Vec{v.X, v.Y + 1, v.Z}, Vec{0, 1, 0})

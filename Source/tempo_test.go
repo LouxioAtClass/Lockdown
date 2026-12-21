@@ -38,7 +38,7 @@ func TestContactCellsMatchSolids(t *testing.T) {
 }
 func TestOperaCachedHunt(t *testing.T) {
 	g, p := theatre(t, false)
-	q := g.make("Mordu", "CT", true)
+	q := g.make("Bitten", "CT", true)
 	spawn(q, 0)
 	q.V = V{28, 35}
 	p.V = V{28, 40}

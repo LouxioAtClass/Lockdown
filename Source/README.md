@@ -1,4 +1,4 @@
-# LOCKDOWN v44.1 · Keystone
+# LOCKDOWN v44.2 · Keystone
 
 The server uses the Go standard library and embeds the browser files in public.
 No npm install is needed. Keep the Source folder intact.

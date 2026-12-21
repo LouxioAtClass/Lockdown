@@ -6,7 +6,7 @@ func TestZombieBiteRecovery(t *testing.T) {
 	g, p := theatre(t, false)
 	p.protectedUntil = 0
 	add := func(dx float64) *Player {
-		z := g.make("Mordu", "CT", true)
+		z := g.make("Bitten", "CT", true)
 		spawn(z, 0)
 		z.V = p.V
 		z.X += dx
@@ -38,7 +38,7 @@ func TestHordeRecoveryPerSurvivor(t *testing.T) {
 	g, p := theatre(t, true)
 	q := g.make("Sol", "T", false)
 	g.newSurvivor(q, 1)
-	a := g.make("Blindé", "CT", true)
+	a := g.make("Armored", "CT", true)
 	hit := func(v *Player, when float64, weapon string) {
 		g.applyDamage(a, v, 20, false, when, weapon, Vec{}, Vec{})
 	}

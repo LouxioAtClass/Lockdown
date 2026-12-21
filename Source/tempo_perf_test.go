@@ -26,7 +26,7 @@ func crowdedTheatre(b *testing.B) *Game {
 		q.protectedUntil = 1e10
 	}
 	for i := 0; i < 16; i++ {
-		q := g.make("Sprinteur", "CT", true)
+		q := g.make("Runner", "CT", true)
 		spawn(q, 0)
 		q.weapon = "knife"
 		q.V = V{26.5 + float64(i%4), 22 + float64(i/4)}

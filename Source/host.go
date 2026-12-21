@@ -27,11 +27,11 @@ func (g *Game) ready() bool {
 }
 func (g *Game) hostCommand(peer *Peer, m M, t float64) {
 	if peer.p == nil || peer.p != g.host() {
-		send(peer, M{"type": "error", "text": "Seul l’hôte du lobby peut modifier la partie."})
+		send(peer, M{"type": "error", "text": "Only the lobby host can change match settings."})
 		return
 	}
 	if t-g.lastHostChange < 2 {
-		send(peer, M{"type": "error", "text": "Patiente avant de modifier la partie à nouveau."})
+		send(peer, M{"type": "error", "text": "Wait before changing the match again."})
 		return
 	}
 	switch str(m, "type") {
@@ -42,7 +42,7 @@ func (g *Game) hostCommand(peer *Peer, m M, t float64) {
 		n, ok := m["target"].(float64)
 		difficulty := str(m, "difficulty")
 		if !ok || n < 0 || n > 5 || n != float64(int(n)) || (difficulty != "easy" && difficulty != "normal" && difficulty != "hard" && difficulty != "training") {
-			send(peer, M{"type": "error", "text": "Paramètres de bots invalides."})
+			send(peer, M{"type": "error", "text": "Invalid bot settings."})
 			return
 		}
 		if int(n) == g.target && difficulty == g.difficulty {
@@ -67,7 +67,7 @@ func (g *Game) hostCommand(peer *Peer, m M, t float64) {
 		g.clearWaiting()
 		g.epoch++
 	}
-	g.emit("notice", M{"text": "L’hôte a redémarré le match."})
+	g.emit("notice", M{"text": "The host restarted the match."})
 	g.broadcast(t)
 }
 func (g *Game) clearWaiting() {

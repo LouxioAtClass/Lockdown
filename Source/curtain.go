@@ -111,10 +111,10 @@ func (g *Game) concertKill(p, v *Player, head bool, weapon string, t float64) {
 			}
 		}
 	}
-	if z.Done < z.Need && (z.Goal == "Précision" && head || z.Goal == "Corps à corps" && (weapon == "knife" || weapon == "melee") || z.Goal == "Dernier recours" && isSidearm(weapon) || z.Goal == "À distance" && dist(p.V, v.V) >= 7) {
+	if z.Done < z.Need && (z.Goal == "Precision" && head || z.Goal == "Close quarters" && (weapon == "knife" || weapon == "melee") || z.Goal == "Last resort" && isSidearm(weapon) || z.Goal == "Long range" && dist(p.V, v.V) >= 7) {
 		z.Done++
 	}
-	if v.name == "Instable" {
+	if v.name == "Unstable" {
 		z.Warnings = append(z.Warnings, danger{t + 1.65, Vec{v.X, v.Y + .08, v.Z}, 3.5, v})
 	}
 }
@@ -125,7 +125,7 @@ func (g *Game) openAct(t float64) {
 		p.z.repaired = 0
 	}
 	if g.round%5 == 4 {
-		z.Event = "Traqueurs"
+		z.Event = "Stalkers"
 		z.Goal = ""
 		z.Need = 0
 		z.Queue = 3 + g.round/2 + g.humans()*2
@@ -133,22 +133,22 @@ func (g *Game) openAct(t float64) {
 	}
 	if !g.remix {
 		if g.round%5 == 0 {
-			z.Event = "Blindé"
+			z.Event = "Armored"
 		}
 		return
 	}
 	if g.round%5 == 0 {
-		z.Event = "Blindé"
+		z.Event = "Armored"
 	} else if g.round%2 == 0 {
-		z.Event = []string{"Ruée", "Carapace", "Contagion", "Essaim"}[rand.Intn(4)]
+		z.Event = []string{"Rush", "Shell", "Contagion", "Swarm"}[rand.Intn(4)]
 	}
-	z.Goal = []string{"Précision", "Corps à corps", "Dernier recours", "À distance"}[rand.Intn(4)]
+	z.Goal = []string{"Precision", "Close quarters", "Last resort", "Long range"}[rand.Intn(4)]
 	z.Need = 2 + z.Queue/8
-	if z.Goal == "Corps à corps" {
+	if z.Goal == "Close quarters" {
 		z.Need = 1 + z.Queue/14
 	}
 	z.Done = 0
-	if z.Event == "Essaim" {
+	if z.Event == "Swarm" {
 		z.Queue += z.Queue / 2
 	}
 	if z.Votes >= z.Quorum && z.Quorum > 0 && g.round > 1 && (g.round-1)%5 == 0 {
@@ -171,7 +171,7 @@ func (g *Game) encore(t float64) bool {
 			g.score["T"] = g.round
 			g.phase = "match"
 			g.end = t + matchVoteSeconds
-			g.roundText = "Extraction réussie"
+			g.roundText = "Extraction successful"
 			g.utility = nil
 			g.players = g.survivors()
 			z.Warnings = nil

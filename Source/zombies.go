@@ -222,7 +222,7 @@ func (g *Game) survive(p *Player, m M, t float64) {
 			p.z.progress = 0
 			p.assists++
 			p.money += 50
-			g.emit("notice", M{"text": target.name + " est de retour !"})
+			g.emit("notice", M{"text": target.name + " is back!"})
 		}
 	} else {
 		p.z.progress = 0
@@ -304,10 +304,10 @@ func (g *Game) spawnGhoul(t float64) {
 			}
 		}
 	}
-	p := g.make("Mordu", "CT", true)
+	p := g.make("Bitten", "CT", true)
 	p.z.infected = true
 	spawn(p, 0)
-	if mapName == "opera" || g.z.Event != "Traqueurs" {
+	if mapName == "opera" || g.z.Event != "Stalkers" {
 		for i, b := range g.z.Boards {
 			if b.V == spot && (mapName == "opera" || b.Planks > 0) {
 				if mapName == "opera" {
@@ -332,31 +332,31 @@ func (g *Game) spawnGhoul(t float64) {
 	p.botFire = t + .65
 	boss := g.round%5 == 0 && g.z.Queue == 1
 	if !boss && g.round >= 3 && rand.Intn(5) == 0 {
-		p.name = "Sprinteur"
+		p.name = "Runner"
 		p.hp = p.hp * 3 / 4
 	}
 	if boss {
-		p.name = "Blindé"
+		p.name = "Armored"
 		p.hp *= 4
 	}
 	if !boss {
 		switch g.z.Event {
-		case "Ruée":
-			p.name = "Sprinteur"
+		case "Rush":
+			p.name = "Runner"
 			p.hp = p.hp * 4 / 5
-		case "Carapace":
+		case "Shell":
 			p.armor = 40 + 8*g.round
-		case "Essaim":
+		case "Swarm":
 			p.hp = p.hp * 2 / 3
 		}
 		if (g.z.Event == "Contagion" && g.z.Queue%3 == 0) || (g.remix && g.round >= 6 && rand.Intn(9) == 0) {
-			p.name = "Instable"
+			p.name = "Unstable"
 		}
 	} else {
 		p.z.slam = t + 2
 	}
-	if g.z.Event == "Traqueurs" {
-		p.name = "Traqueur"
+	if g.z.Event == "Stalkers" {
+		p.name = "Stalker"
 		p.hp = p.hp * 2 / 3
 	}
 	g.z.Queue--
@@ -408,7 +408,7 @@ func (g *Game) ghoul(p *Player, t float64) {
 		p.ai.remembered = p.V
 		p.ai.nextPatrol = t + 2.5
 	}
-	if p.name == "Blindé" && g.z != nil && t >= p.z.slam && best < 11 && visiblePlayers(p, target) {
+	if p.name == "Armored" && g.z != nil && t >= p.z.slam && best < 11 && visiblePlayers(p, target) {
 		p.z.slam = t + 5
 		g.z.Warnings = append(g.z.Warnings, danger{t + 2, Vec{target.X, target.Y + .08, target.Z}, 3.8, p})
 	}
@@ -420,7 +420,7 @@ func (g *Game) ghoul(p *Player, t float64) {
 	if close && t >= p.botFire && target.protectedUntil <= t && t >= target.z.nextZombieHit {
 		p.botFire = t + zombieBiteCooldown
 		dmg := min(62, 18+2*g.round)
-		if p.name == "Blindé" {
+		if p.name == "Armored" {
 			dmg += 18
 		}
 		old := target.hp
@@ -491,13 +491,13 @@ func (g *Game) ghoul(p *Player, t float64) {
 	}
 	p.yaw = math.Atan2(dest.X-p.X, dest.Z-p.Z)
 	p.speedScale = math.Min(.78, .31+.025*float64(g.round))
-	if p.name == "Traqueur" {
+	if p.name == "Stalker" {
 		p.speedScale = 1.02
 	}
-	if p.name == "Sprinteur" {
+	if p.name == "Runner" {
 		p.speedScale += .21
 	}
-	if p.name == "Blindé" {
+	if p.name == "Armored" {
 		p.speedScale *= .8
 	}
 	physicsAxes(p, axis(!close && p.flashUntil < t, false), 0, false, false, !close && (p.z.stalls > 0 || planar < 2.4 && target.Y-p.Y > .3 && target.Y-p.Y < 1.7), false)
@@ -533,7 +533,7 @@ func (g *Game) waveTick(t float64) {
 	if g.alive("T") == 0 {
 		g.phase = "match"
 		g.end = t + matchVoteSeconds
-		g.roundText = "Vague terminée"
+		g.roundText = "Wave complete"
 		g.utility = nil
 		g.score["CT"] = g.round
 		g.players = g.survivors()
@@ -561,11 +561,11 @@ func (g *Game) waveTick(t float64) {
 		g.z.Queue = 4 + 2*g.round + (3+g.round/3)*(g.humans()-1)
 		g.openAct(t)
 		g.z.next = t
-		g.emit("notice", M{"text": "Ils arrivent !"})
+		g.emit("notice", M{"text": "Here they come!"})
 	}
 	if g.z.Queue > 0 && g.alive("CT") < min(16, 8+2*g.humans()) && t >= g.z.next {
 		g.spawnGhoul(t)
-		if g.z.Exit > 0 || g.z.Event == "Essaim" {
+		if g.z.Exit > 0 || g.z.Event == "Swarm" {
 			g.z.next = t + .38
 		}
 	}
@@ -597,13 +597,13 @@ func (g *Game) waveTick(t float64) {
 				a.reserve = max(a.reserve, p.stats("pistol").reserve/2)
 			}
 		}
-		if g.z.Event == "Traqueurs" {
+		if g.z.Event == "Stalkers" {
 			g.teamAmmo()
-			g.emit("notice", M{"text": "Meute éliminée · Munitions au maximum"})
+			g.emit("notice", M{"text": "Pack eliminated · Max ammo"})
 		} else if win {
-			g.emit("notice", M{"text": "Défi réussi · +250 points par joueur"})
+			g.emit("notice", M{"text": "Challenge complete · +250 points per player"})
 		} else {
-			g.emit("notice", M{"text": "Quartier nettoyé !"})
+			g.emit("notice", M{"text": "Area cleared!"})
 		}
 	}
 }
@@ -685,7 +685,7 @@ func (g *Game) openGate(p *Player) bool {
 		g.refreshNav(walls[i])
 		g.z.flow.until = 0
 		g.updateEntrances()
-		g.emit("notice", M{"text": p.name + " a ouvert un sas."})
+		g.emit("notice", M{"text": p.name + " opened a gate."})
 		g.emit("door", M{"index": i, "open": true, "pos": Vec{walls[i].X, 1.2, walls[i].Z}})
 	}
 	return true
@@ -713,7 +713,7 @@ func (g *Game) supplies(t float64) {
 		g.z.Drop = nil
 		if d.Kind == "instant" {
 			g.z.Instant = t + 20
-			g.emit("notice", M{"text": "Coup fatal · 20 secondes"})
+			g.emit("notice", M{"text": "Instant kill · 20 seconds"})
 			return
 		}
 		if d.Kind == "repair" {
@@ -725,7 +725,7 @@ func (g *Game) supplies(t float64) {
 					q.money += 100
 				}
 			}
-			g.emit("notice", M{"text": "Barricades réparées · +100 points"})
+			g.emit("notice", M{"text": "Barricades repaired · +100 points"})
 			return
 		}
 		if d.Kind == "ammo" {
@@ -736,10 +736,10 @@ func (g *Game) supplies(t float64) {
 					}
 				}
 			}
-			g.emit("notice", M{"text": "Réserves de toute l’équipe remplies"})
+			g.emit("notice", M{"text": "Team ammo refilled"})
 		} else {
 			g.z.Double = t + 20
-			g.emit("notice", M{"text": "Points doublés pendant 20 secondes"})
+			g.emit("notice", M{"text": "Double points for 20 seconds"})
 		}
 		return
 	}

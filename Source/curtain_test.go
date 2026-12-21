@@ -25,7 +25,7 @@ func TestClassicShow(t *testing.T) {
 	}
 	g.round = 4
 	g.waveTick(18)
-	if g.players[1].name != "Traqueur" {
+	if g.players[1].name != "Stalker" {
 		t.Fatal("pack")
 	}
 	p.guns["pistol"].reserve = 0
@@ -173,7 +173,7 @@ func TestFulgure(t *testing.T) {
 	g, p := theatre(t, false)
 	var pack []*Player
 	for i := 0; i < 5; i++ {
-		v := g.make("Mordu", "CT", true)
+		v := g.make("Bitten", "CT", true)
 		spawn(v, 0)
 		v.V = V{24 + float64(i), 53}
 		pack = append(pack, v)

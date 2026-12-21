@@ -95,7 +95,7 @@ func TestKeystoneRelayField(t *testing.T) {
 	p := game.make("Survivor", "T", false)
 	game.start()
 	p.V = V{13, 7}
-	q := game.make("Mordu", "CT", true)
+	q := game.make("Bitten", "CT", true)
 	spawn(q, 0)
 	q.V = V{17, 7}
 	if target, _ := game.hunt(q, 1); target != nil {

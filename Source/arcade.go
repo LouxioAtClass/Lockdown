@@ -102,9 +102,9 @@ func (g *Game) arcadeSpawn(p *Player) {
 func (g *Game) soloFinish() {
 	players := append([]*Player{}, g.players...)
 	sort.SliceStable(players, func(i, j int) bool { return players[i].kills > players[j].kills })
-	g.roundText = "ÉGALITÉ"
+	g.roundText = "DRAW"
 	if len(players) > 0 && (len(players) == 1 || players[0].kills > players[1].kills) {
-		g.roundText = players[0].name + " — victoire"
+		g.roundText = players[0].name + " — victory"
 	}
 	g.phase = "match"
 	g.end = g.clock() + matchVoteSeconds

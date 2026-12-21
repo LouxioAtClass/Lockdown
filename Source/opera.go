@@ -38,8 +38,8 @@ type operaRect func(x, z, X, Z, h float64, m string)
 
 func housePlan(add operaRect, land func(float64, float64, float64, float64, string)) {
 	mapW, mapH = 56, 58
-	mapTitle = "ORPHÉE / Les trois couronnes"
-	mapDescription = "Montez les escaliers du foyer. Explorez le parterre, le balcon et le poulailler. Courant en coulisses, forge au deuxième étage."
+	mapTitle = "ORPHÉE / The Three Crowns"
+	mapDescription = "Climb the lobby stairs. Explore the stalls, balcony and upper circle. Power is backstage and the forge is on the second floor."
 	sites = []V{}
 	spawnYaw["T"] = math.Pi
 	for i := 0; i < 12; i++ {

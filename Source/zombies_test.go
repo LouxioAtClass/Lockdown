@@ -74,7 +74,7 @@ func TestHordeProgression(t *testing.T) {
 	g.z.Queue = 1
 	g.spawnGhoul(10)
 	q := g.players[1]
-	if q.name != "Blindé" || q.hp < 500 {
+	if q.name != "Armored" || q.hp < 500 {
 		t.Fatal("boss")
 	}
 	hp := q.hp

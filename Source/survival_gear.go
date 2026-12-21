@@ -83,7 +83,7 @@ func (g *Game) purchase(p *Player, s outlet) {
 	if id == "grid" {
 		if !g.z.Power {
 			g.z.Power = true
-			g.emit("notice", M{"text": "Courant rétabli · Atouts et atelier en ligne"})
+			g.emit("notice", M{"text": "Power restored · Perks and workshop online"})
 		}
 		return
 	}
@@ -145,7 +145,7 @@ func (g *Game) downPlayer(p *Player, t float64) {
 	p.losePerks()
 	if rescue {
 		p.stand(t)
-		g.emit("notice", M{"text": p.name + " a utilisé sa réanimation."})
+		g.emit("notice", M{"text": p.name + " used a self-revive."})
 	} else {
 		p.z.down = t + 24
 	}

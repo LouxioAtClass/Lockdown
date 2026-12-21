@@ -781,9 +781,9 @@ func (g *Game) finish(t, why string) {
 		mvpName = mvp.name
 	}
 	g.history = append(g.history, M{"round": g.round, "winner": t, "why": why, "mvp": mvpName})
-	g.roundText = "DÉFENSEURS — " + why
+	g.roundText = "DEFENDERS — " + why
 	if t == "T" {
-		g.roundText = "ATTAQUANTS — " + why
+		g.roundText = "ATTACKERS — " + why
 	}
 	for _, p := range g.players {
 		n := 1900
@@ -879,7 +879,7 @@ func (g *Game) drop(p *Player) {
 			}
 		}
 		g.bomb = Bomb{state: "dropped", V: at, Y: y}
-		g.emit("notice", M{"text": "La charge est au sol."})
+		g.emit("notice", M{"text": "Bomb dropped."})
 	}
 }
 
@@ -1003,7 +1003,7 @@ func (g *Game) applyDamage(p, v *Player, dmg float64, head bool, t float64, shot
 		return
 	}
 	if g.undead() {
-		if !p.bot && v.bot && g.z != nil && t < g.z.Instant && v.name != "Blindé" {
+		if !p.bot && v.bot && g.z != nil && t < g.z.Instant && v.name != "Armored" {
 			dmg = 1e7
 		}
 		if p.bot {
@@ -1253,7 +1253,7 @@ func (g *Game) tick() {
 				p.protectedUntil = t + g.spawnProtection()
 			}
 		}
-		g.emit("notice", M{"text": "La manche commence !"})
+		g.emit("notice", M{"text": "Round started!"})
 	case g.phase == "post" && t >= g.end:
 		g.start()
 	case g.phase == "match" && t >= g.end:
@@ -1318,7 +1318,7 @@ func (g *Game) tick() {
 			g.processFire(p, m, t, kind != "")
 			if g.bomb.state == "dropped" && p.team == "T" && math.Abs(p.Y-g.bomb.Y) < 1.1 && dist(p.V, g.bomb.V) < 1.1 {
 				g.bomb = Bomb{state: "carried", carrier: p.id}
-				g.emit("notice", M{"text": p.name + " a récupéré la charge."})
+				g.emit("notice", M{"text": p.name + " picked up the bomb."})
 			}
 			if kind != p.kind {
 				p.kind = kind
@@ -1330,14 +1330,14 @@ func (g *Game) tick() {
 					g.bomb = Bomb{state: "planted", V: p.V, Y: p.Y, site: site(p.V), explode: t + 38}
 					p.money = min(16000, p.money+300)
 					p.roundObjective++
-					g.emit("notice", M{"text": "Charge posée sur " + g.bomb.site + " !"})
+					g.emit("notice", M{"text": "Bomb planted at " + g.bomb.site + " !"})
 					p.action = 0
 					p.kind = ""
 				}
 				if kind == "defuse" && p.action >= 5 {
 					p.money = min(16000, p.money+300)
 					p.roundObjective++
-					g.finish("CT", "Charge désamorcée")
+					g.finish("CT", "Bomb defused")
 					p.action = 0
 					p.kind = ""
 				}
@@ -1364,24 +1364,24 @@ func (g *Game) tick() {
 			case g.mode == "elimination" && t >= g.end:
 				a, b := g.alive("T"), g.alive("CT")
 				if a > b {
-					g.finish("T", "Plus de survivants")
+					g.finish("T", "No survivors left")
 				} else if b > a {
-					g.finish("CT", "Plus de survivants")
+					g.finish("CT", "No survivors left")
 				} else {
-					g.roundText = "ÉGALITÉ"
+					g.roundText = "DRAW"
 					g.phase = "post"
 					g.end = t + 3
-					g.emit("result", M{"why": "Égalité"})
+					g.emit("result", M{"why": "Draw"})
 				}
 			case g.bomb.state == "planted" && t >= g.bomb.explode:
 				g.pulse("charge", Vec{g.bomb.X, g.bomb.Y + .35, g.bomb.Z}, 10, 195, nil, t)
-				g.finish("T", "Charge explosée")
+				g.finish("T", "Bomb detonated")
 			case g.alive("CT") == 0:
-				g.finish("T", "Équipe adverse éliminée")
+				g.finish("T", "Enemy team eliminated")
 			case g.alive("T") == 0 && g.bomb.state != "planted":
-				g.finish("CT", "Équipe adverse éliminée")
+				g.finish("CT", "Enemy team eliminated")
 			case t >= g.end && g.bomb.state != "planted":
-				g.finish("CT", "Temps écoulé")
+				g.finish("CT", "Time’s up")
 			}
 		}
 	}
@@ -1583,18 +1583,18 @@ func (g *Game) message(peer *Peer, m M) {
 	}
 	if str(m, "type") == "join" && peer.p == nil {
 		if g.banned(peer) {
-			send(peer, M{"type": "error", "text": "Tu es banni de ce lobby."})
+			send(peer, M{"type": "error", "text": "You are banned from this lobby."})
 			return
 		}
 		if g.private {
 			candidate := sha256.Sum256([]byte(str(m, "password")))
 			if subtle.ConstantTimeCompare(candidate[:], g.passwordHash[:]) != 1 {
-				send(peer, M{"type": "error", "text": "Mot de passe incorrect."})
+				send(peer, M{"type": "error", "text": "Incorrect password."})
 				return
 			}
 		}
 		if g.humans() >= 12 {
-			send(peer, M{"type": "error", "text": "Serveur complet."})
+			send(peer, M{"type": "error", "text": "Server full."})
 			return
 		}
 		name := trim(strings.Map(func(r rune) rune {
@@ -1604,11 +1604,11 @@ func (g *Game) message(peer *Peer, m M) {
 			return r
 		}, str(m, "name")), 16)
 		if name == "" {
-			name = fmt.Sprintf("Joueur%d", g.next+1)
+			name = fmt.Sprintf("Player%d", g.next+1)
 		}
 		for _, q := range g.players {
 			if strings.EqualFold(q.name, name) {
-				send(peer, M{"type": "error", "text": "Pseudo déjà pris. Choisis un autre nom."})
+				send(peer, M{"type": "error", "text": "Nickname taken. Choose another name."})
 				return
 			}
 		}
@@ -1684,9 +1684,9 @@ func (g *Game) message(peer *Peer, m M) {
 		}
 		g.ensureKnifeRules(p)
 		if g.undead() {
-			g.emit("notice", M{"text": name + " rejoint les survivants."})
+			g.emit("notice", M{"text": name + " joined the survivors."})
 		} else {
-			g.emit("notice", M{"text": name + " a rejoint " + team + "."})
+			g.emit("notice", M{"text": name + " joined " + team + "."})
 		}
 		return
 	}
@@ -1881,7 +1881,7 @@ func ws(w http.ResponseWriter, r *http.Request) {
 	room := findRoom(r.URL.Query().Get("room"))
 	if room == nil {
 		g.mu.Unlock()
-		http.Error(w, "Lobby introuvable", 404)
+		http.Error(w, "Lobby not found", 404)
 		return
 	}
 	if len(room.game.peers) >= 24 || totalPeers() >= 96 {
@@ -1904,7 +1904,7 @@ func ws(w http.ResponseWriter, r *http.Request) {
 		activateRoom(room)
 		if p.p != nil {
 			room.game.remove(p.p)
-			room.game.emit("notice", M{"text": p.p.name + " a quitté."})
+			room.game.emit("notice", M{"text": p.p.name + " left."})
 		}
 		if room.id != "default" && room.game.humans() == 0 && p.p != nil {
 			for other := range room.game.peers {
@@ -2011,7 +2011,7 @@ func main() {
 			return
 		}
 		game := room.game
-		json.NewEncoder(w).Encode(M{"ok": true, "humans": game.humans(), "phase": game.phase, "round": game.round, "score": game.score, "goal": game.goal(), "bots": game.target, "version": "44.1", "map": room.mapID, "mode": game.mode, "tickMaxMs": tickMaxMs, "tickCount": tickCount})
+		json.NewEncoder(w).Encode(M{"ok": true, "humans": game.humans(), "phase": game.phase, "round": game.round, "score": game.score, "goal": game.goal(), "bots": game.target, "version": "44.2", "map": room.mapID, "mode": game.mode, "tickMaxMs": tickMaxMs, "tickCount": tickCount})
 	})
 	mux.HandleFunc("/", webAssets())
 	bind := os.Getenv("BIND_IP")
@@ -2020,7 +2020,7 @@ func main() {
 		fmt.Println(e)
 		return
 	}
-	fmt.Println("\nLOCKDOWN 44.1 // KEYSTONE // LOBBIES")
+	fmt.Println("\nLOCKDOWN 44.2 // KEYSTONE // LOBBIES")
 	if bind == "" || bind == "0.0.0.0" || bind == "::" {
 		fmt.Println("Local: http://localhost:" + port)
 	} else {
@@ -2042,7 +2042,7 @@ func main() {
 		}
 	}
 
-	fmt.Printf("Equipe: %d avec bots | Objectif: %d | Difficulte: %s | Ctrl+C pour arreter\n", g.target, g.goal(), g.difficulty)
+	fmt.Printf("Team size with bots: %d | Goal: %d | Difficulty: %s | Ctrl+C to stop\n", g.target, g.goal(), g.difficulty)
 	go func() {
 		ticker := time.NewTicker(25 * time.Millisecond)
 		defer ticker.Stop()

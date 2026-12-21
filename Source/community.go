@@ -69,7 +69,7 @@ func (g *Game) moderate(peer *Peer, m M) {
 	kind := str(m, "type")
 	if kind == "clearBans" {
 		g.bans = nil
-		send(peer, M{"type": "notice", "text": "Bannissements du lobby effacés."})
+		send(peer, M{"type": "notice", "text": "Lobby bans cleared."})
 		return
 	}
 	for target := range g.peers {
@@ -79,14 +79,14 @@ func (g *Game) moderate(peer *Peer, m M) {
 		if kind == "banPlayer" {
 			ip := peerIP(target)
 			if ip == "" || ip == peerIP(peer) {
-				send(peer, M{"type": "error", "text": "Impossible de bannir une adresse partagée avec l’hôte."})
+				send(peer, M{"type": "error", "text": "You can’t ban an address shared with the host."})
 				return
 			}
 			if g.bans == nil {
 				g.bans = map[string]bool{}
 			}
 			if len(g.bans) >= 64 {
-				send(peer, M{"type": "error", "text": "Limite de bannissements atteinte."})
+				send(peer, M{"type": "error", "text": "Ban limit reached."})
 				return
 			}
 			g.bans[ip] = true

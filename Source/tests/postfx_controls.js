@@ -21,6 +21,6 @@ controls.postBloom.checked=false;controls.postTone.checked=true;run();assert.equ
 controls.postTone.checked=false;controls.postHeat.checked=true;let count=calls.length;run();assert.equal(calls.length,count);assert.match(controls.postStatus.textContent,/explosion/);
 vm.runInContext('heatVisible=true',c);run();assert.equal(uniforms.uBlast[2],.8);
 vm.runInContext('canvas.width=200',c);run();assert.equal(calls.filter(x=>x==='allocate').length,2);
-fail=true;run();assert.match(controls.postStatus.textContent,/indisponibles/);count=calls.length;run();assert.equal(calls.length,count);
-fail=false;vm.runInContext('postFailed=false',c);run();assert.match(controls.postStatus.textContent,/Actifs/);assert.equal(calls.filter(x=>x==='allocate').length,3);
+fail=true;run();assert.match(controls.postStatus.textContent,/GPU effects unavailable/);count=calls.length;run();assert.equal(calls.length,count);
+fail=false;vm.runInContext('postFailed=false',c);run();assert.match(controls.postStatus.textContent,/Active:/);assert.equal(calls.filter(x=>x==='allocate').length,3);
 console.log('PostFX toggles: independent, Performance-compatible, heat gated by explosion, resize, failure and retry passed.');

@@ -11,7 +11,7 @@ window.bench=function(label){
  cam=label==='foyer'?{x:23,eye:1.62,z:52,yaw:2.84,pitch:.23}:label==='balcony'?{x:28,eye:5.22,z:33.67,yaw:Math.PI,pitch:-.15}:{x:28,eye:1.62,z:30,yaw:Math.PI,pitch:.02};
  if(label!=='foyer'&&label!=='empty'){
   for(let i=0;i<20;i++){
-   const p={...me,bot:true,id:'gh'+i,name:['Mordu','Sprinteur','Blindé','Traqueur','Instable'][i%5],alive:i<14,grounded:true,team:'CT',x:26.6+(i%4)*.91,z:i<14?18.97+i*.65:22+(i-14)*1.2,y:0,vx:1,vz:2,yaw:0,pitch:0,weapon:'knife',stance:0,infected:true,expires:performance.now()+600000};
+   const p={...me,bot:true,id:'gh'+i,name:['Bitten','Runner','Armored','Stalker','Unstable'][i%5],alive:i<14,grounded:true,team:'CT',x:26.6+(i%4)*.91,z:i<14?18.97+i*.65:22+(i-14)*1.2,y:0,vx:1,vz:2,yaw:0,pitch:0,weapon:'knife',stance:0,infected:true,expires:performance.now()+600000};
    if(p.alive)poses.set(p.id,p);else fallen.push(p)
   }
   for(let i=0;i<400;i++)decalAt([23+Math.random()*10,0,18.8+Math.random()*11],[0,-1,0],true)

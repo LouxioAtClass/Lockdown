@@ -38,7 +38,7 @@ func (g *Game) pulse(kind string, origin Vec, radius, power float64, owner *Play
 			v.hp = max(0, v.hp-int(math.Round(dmg)))
 			g.emit("hit", M{"victim": v.id, "id": "", "weapon": kind, "pos": dest, "dir": dir, "fatal": v.hp == 0, "head": false})
 			if v.hp == 0 {
-				g.environmentDeath(v, t, kind, "La charge")
+				g.environmentDeath(v, t, kind, "The bomb")
 			}
 		}
 	}
@@ -95,9 +95,9 @@ func (g *Game) checkEdge(p *Player, t float64) bool {
 	if p.Y > math.Min(-.32, math.Max(floor, -5.5)) {
 		return false
 	}
-	kind, label := "fall", "La gravité"
+	kind, label := "fall", "Gravity"
 	if mapName == "garden" || mapName == "harbor" || mapName == "coast" || mapName == "suburb" {
-		kind, label = "splash", "Le grand bain"
+		kind, label = "splash", "Deep water"
 	}
 	g.emit("plunge", M{"pos": Vec{p.X, math.Max(floor, p.Y), p.Z}, "kind": kind, "victim": p.id})
 	g.environmentDeath(p, t, kind, label)
