@@ -1,0 +1,79 @@
+LOCKDOWN 44.0 — KEYSTONE
+Map performance and verification
+
+BROWSER
+
+The table compares v43 and v44 on the same six views of each map.
+Indices count terrain submitted to WebGL, averaged across the views.
+Three indices form a triangle. The last two columns show the median
+render time per sample in milliseconds. Lower is better.
+
+Map          v43 indices   v44 indices   Reduction   v43 ms   v44 ms
+Costa             23,342         9,035      61.3%      13.0     10.0
+Dunes             22,731        12,649      44.4%      14.0     14.5
+Garden            22,304        16,246      27.2%      12.0     10.0
+Harbor            23,865        12,239      48.7%      13.0     10.0
+Highlands         24,393        15,562      36.2%      11.5     12.0
+Suburb            32,154        17,595      45.3%      13.0     13.0
+The Pit           15,599        10,259      34.2%      11.0     11.5
+Relay             18,105         5,533      69.4%      12.0      8.0
+Orphée            31,839        25,357      20.4%      12.0     10.0
+
+Linux x64, AMD EPYC 9V74, WebKitGTK with Mesa software WebGL, default
+graphics, 800 x 450. The timed calls draw the world and postprocessing,
+then read one pixel to wait for the GPU. The game omits this read.
+The fixture removes actors, pickups, ambient particles and shop displays.
+Multiplayer views start near spawns. Zombies views pan from one position
+on each map with power on and gates open. See tests/rotation_frame.js.
+
+Run order was v43, v44, v44, v43. The first six of 18 frames per map
+in each run warmed the renderer. The medians pool 24 timed samples per
+map per version. Software rendering varied between runs. The 0.5 ms
+increases on Dunes, Highlands and The Pit are small relative to this
+variation. A smaller mesh does not guarantee higher FPS. Measure a live
+match on the intended GPU for that comparison.
+
+MULTIPLAYER BOT ROUTES
+
+Median time in microseconds and bytes allocated per route query.
+A query rotates through pairs of opposing team spawn points.
+
+Map           v43 us     v44 us    Speedup     v43 bytes    v44 bytes
+Costa          70.48      13.33       5.3x        82,870          960
+Dunes          70.52      11.49       6.1x        84,406        1,248
+Garden         80.48      17.28       4.7x        83,724        1,120
+Harbor        108.91      23.27       4.7x       121,440        1,461
+Highlands     200.02      38.75       5.2x       230,624        1,749
+Suburb         69.48      16.54       4.2x        69,174        1,002
+The Pit        29.40       5.06       5.8x        32,555          634
+
+Go 1.24.11, one CPU, median of three trials with a 140 ms target.
+The same rotation_bench_test.go ran in each release. These path queries
+take one allocation in v44, down from 17 to 24. Live bots also reuse
+their output array. The table isolates route searches. Zombies use
+different pursuit logic and are excluded from this comparison.
+
+CORRECTNESS
+
+117 Go tests passed. The race detector and go vet passed. Tests include
+3,240 client/server movement ticks, a walk up and down each Orphée stair,
+balcony and ground gate clearance, cached map messages, horde traversal,
+bot route ownership and Relay goals after a gate opens.
+
+On all nine maps, six cameras per map were compared to a full terrain
+draw with movable parts present, then removed. Checks ran in WebKit with
+multi-draw and with 16-bit indices only, without multi-draw. Small pixel
+differences from triangle order remained. The largest mean absolute
+channel difference in those views was 0.035 on a 0–255 scale.
+103 partial shadow updates matched independent full textures exactly.
+
+Orphée also received a visual pass across 24 views. The mesh test joins
+overlapping triangle bounds within 18 mm to flag detached assemblies.
+This is an approximate support check. Intersecting bounds alone cannot
+rule out every visual gap or overlap.
+
+A local 12-client run in two lobbies recorded 1,523 snapshot intervals.
+Mean 50.25 ms, 95th percentile 56.13 ms, maximum 88.32 ms. Live reload,
+two-player movement and Zombies smoke tests also passed on Linux.
+The Windows x64 host was cross-compiled. Windows and physical LAN
+latency were outside this test environment.

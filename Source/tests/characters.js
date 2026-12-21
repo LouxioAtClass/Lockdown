@@ -1,0 +1,11 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm');
+const ctx=vm.createContext({console,Math});
+vm.runInContext(`function vertex(a,p,c){a.push(...p,...c)};function quad(a,p,q,r,s,c){for(const v of [p,q,r,p,r,s])vertex(a,v,c)};const tint=(c,k)=>c.map(x=>Math.min(1,Math.max(0,x*k)));`+fs.readFileSync('public/models.js','utf8')+fs.readFileSync('public/characters.js','utf8'),ctx);
+vm.runInContext(`const valid=(c,msg)=>{if(!c)throw Error(msg)};
+ const ids=['pistol','deagle','compact','smg','rifle','carbine','marksman','sniper','heavy','breach','swift','warden','launcher','knife'];let poses=0,frames=0,maxVertices=0;
+ for(const team of ['T','CT'])for(const id of ids)for(const stance of [0,1])for(const grounded of [true,false])for(const vx of [-6,0,6]){
+ const p={id:'1',weapon:id,team,x:2,y:grounded?0:1,z:4,yaw:.8,pitch:.4,vx,vz:4,stance,grounded,alive:true};const xf=Arsenal.worldPose(p),g=Arsenal.gripPoints(id),grips={right:xf(...g.right),left:xf(...g.left)};Characters.tick(p,.016);let a=[],q=Characters.draw(a,p,1,grips,true,true);valid(a.length%18===0&&a.every(Number.isFinite),'mesh');valid(q.wr.every((n,i)=>n===grips.right[i]),'right grip');valid(q.wl.every((n,i)=>n===grips.left[i]),'left grip');maxVertices=Math.max(maxVertices,a.length/6);poses++;
+ Characters.mark(p,{pos:[p.x,p.y+1,p.z],dir:[1,0,0]});valid(p.wounds.body===1,'damage');p.alive=false;p.deathFloor=0;Characters.draw([],p,2,grips,false,true);for(let i=0;i<180;i++){Characters.tick(p,1/60);frames++;}a=[];Characters.draw(a,p,5,grips,true,true);valid(a.every(Number.isFinite),'ragdoll geometry');valid(Object.values(p.rag.q).every(v=>v[1]>=0&&v.every(Number.isFinite)),'ragdoll floor');valid(p.rag.age<=2.55,'bounded ragdoll');}
+ for(const id of ids){const model=Arsenal.build(id);for(let i=0;i<=100;i++){const r=Arsenal.reloadPose(id,i/100);valid([...r.mag,...r.hand,r.bolt].every(Number.isFinite),'reload');const sleeve=Arsenal.sleevePose((...v)=>v,id,r.hand),el=[-.29,-.46,-.48];valid(sleeve(...el).every((v,j)=>v===el[j]),'elbow anchor');if(i===0||i===100)valid(r.hand.every(v=>v===0)&&r.mag.every(v=>v===0),'reload endpoints');} }
+ console.log(poses+' character pose cases, '+frames+' ragdoll ticks, '+ids.length*101+' reload samples; max '+maxVertices+' vertices per detailed actor');`,ctx);

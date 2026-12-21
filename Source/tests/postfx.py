@@ -1,0 +1,12 @@
+"""Test the actual postprocessing shaders and draw path with Chromium software WebGL."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+src=Path('public/client.js').read_text()
+fx=src[src.index('function makePostFX()'):]
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+    page=browser.new_page()
+    page.set_content('<canvas id="world" width="320" height="180"></canvas>')
+    result=page.evaluate('''() => {const canvas=document.querySelector('canvas'),gl=canvas.getContext('webgl',{alpha:false,antialias:true});if(!gl)throw Error('WebGL unavailable');let postFX=null,postFailed=false,postStatus="",postMaxTexture=0;const program=gl.createProgram();let notes=[];const logDiag=s=>notes.push(s),qualityLevel=()=>2,loc={aPos:0,aColor:1},$=id=>({checked:true,textContent:""}),G={direction:(y,p)=>[Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p)]},cam={x:0,z:0,eye:1.62,yaw:0,pitch:0},EYE=1.62,focal=()=>1.3,zoom=0,me=null,explosionFX=[{p:[0,1.62,3],life:.72}],clamp=(v,a,b)=>Math.min(b,Math.max(a,v));function shader(t,s){const q=gl.createShader(t);gl.shaderSource(q,s);gl.compileShader(q);if(!gl.getShaderParameter(q,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(q));return q;}gl.attachShader(program,shader(gl.VERTEX_SHADER,'void main(){gl_Position=vec4(0.);}'));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,'void main(){gl_FragColor=vec4(1.);}'));gl.linkProgram(program);gl.useProgram(program);''' + fx + '''gl.clearColor(.35,.42,.51,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.SCISSOR_TEST);gl.scissor(120,65,80,50);gl.clearColor(1,.95,.8,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.SCISSOR_TEST);drawPostFX(.1);const out=new Uint8Array(4);gl.readPixels(119,90,1,1,gl.RGBA,gl.UNSIGNED_BYTE,out);const err=gl.getError();if(postFailed||!postFX||err)throw Error(JSON.stringify({postFailed,err,notes}));const old=[...out];canvas.width=640;canvas.height=360;gl.viewport(0,0,640,360);gl.clearColor(.3,.4,.5,1);gl.clear(gl.COLOR_BUFFER_BIT);drawPostFX(.2);if(postFX.w!==640||postFX.h!==360||gl.getError())throw Error('resize error');return {pixel:old,blast:projectHeat(true),resize:[postFX.w,postFX.h]};}''')
+    print('PostFX actual WebGL shader compilation, drawing and resize:',result)
+    browser.close()
